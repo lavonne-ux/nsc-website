@@ -194,9 +194,9 @@
   var ACK = [
     'The information in this form is accurate and complete to the best of my knowledge.',
     'Every platform engagement begins with the Discovery Assessment. The Platform Build is quoted in writing after Discovery, and new scope is quoted separately in writing.',
-    'Payment is due with each invoice, and no work begins before payment. The Administrative Fee is charged once at the start of the build as the setup fee, and the Platform Support Plan carries its own monthly Administrative Fee.',
+    'Payment is due with each invoice, and no work begins before payment. The Discovery Assessment invoice carries the Administrative Fee. For the Platform Build, the Administrative Fee is charged once, at the start of the build, as the setup fee. The Platform Support Plan carries its own monthly Administrative Fee.',
     'The business owns the hosting, database, domain, and payment accounts the platform runs on. Software subscriptions, messaging fees, and other third-party costs are paid by the business or passed through at cost.',
-    'NSC’s pre-existing methods, templates, and tools remain NSC property, as set out in the written engagement proposal.',
+    'The platform pages, survey, routing rules, and guides NSC builds specifically for the business belong to the business once all fees for them are paid in full. NSC’s and Zytrion’s methods, frameworks, templates, and tools remain their property, as set out in Section 9 of the written engagement proposal.',
     'Legal review of consent language, official rules, contracts, or industry regulations is performed by a licensed attorney, billed at the attorney’s rate plus 10%.',
     'Fees for delivered work are non-refundable, fees for work not yet started are credited toward future NSC services for 12 months, and a chargeback made in error or in bad faith after delivery or approval is a material breach.',
     'I have read and agree to the NSC Terms of Use (norrilssignature.com/terms) and Privacy Policy (norrilssignature.com/privacy), version effective November 12, 2026.'
