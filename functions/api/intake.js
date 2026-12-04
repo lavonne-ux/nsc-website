@@ -1,23 +1,14 @@
-// Cloudflare Pages Function: POST /api/intake
-// Sends a website intake to the NSC Clients records in the admin portal
-// (getzytrion.com/admin/nsc-clients). The portal keeps one record per
-// business and every intake with its date.
-//
-// Setting needed in Cloudflare Pages (Settings > Variables and Secrets):
-//   NSC_INTAKE_SECRET  Secret. The same value as NSC_INTAKE_SECRET in Vercel.
+// POST /api/intake
+// Saves a website intake to NSC Clients in NSC's own database. One record per
+// business, matched by email and business name; every intake is kept with
+// its date. Settings: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (Secret).
 
-const PORTAL_INTAKE_URL = 'https://getzytrion.com/api/nsc/intake';
+import { clean, db, isoDate, json, list, redact, source } from '../../lib/nsc-server.js';
+
 const MAX_BODY = 200000;
 
-function json(status, body) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
-  });
-}
-
 export async function onRequestPost({ request, env }) {
-  if (!env.NSC_INTAKE_SECRET) return json(503, { ok: false, error: 'not_configured' });
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json(503, { ok: false, error: 'not_configured' });
 
   const origin = request.headers.get('origin') || '';
   if (origin && !/^https:\/\/([a-z0-9-]+\.)?norrilssignature\.com$|^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.pages\.dev$/i.test(origin)) {
@@ -28,24 +19,85 @@ export async function onRequestPost({ request, env }) {
   if (raw.length > MAX_BODY) return json(413, { ok: false, error: 'too_large' });
   let p;
   try { p = JSON.parse(raw); } catch (e) { return json(400, { ok: false, error: 'bad_json' }); }
+  if (!p || typeof p !== 'object') return json(400, { ok: false, error: 'bad_json' });
 
   // Hidden field that people never see. Bots fill it in.
-  if (p && typeof p.website_confirm === 'string' && p.website_confirm.trim()) return json(200, { ok: true });
+  if (clean(p.website_confirm)) return json(200, { ok: true });
 
-  const body = JSON.stringify({ src: p && p.src, summary: p && p.summary, fields: (p && p.fields) || {} });
+  const f = p.fields && typeof p.fields === 'object' ? p.fields : {};
+  const business = clean(f.bizname, 200);
+  const email = clean(f.email, 200).toLowerCase();
+  if (!business || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { ok: false, error: 'missing_required' });
+
+  const src = source(p.src);
+  const services = list(f.services, 60, 160);
+  const targets = list(f.certTargets, 20, 60);
+  const deadline = isoDate(f.certDeadline);
+  const now = new Date().toISOString();
+  const shared = {
+    contact_name: clean(f.name, 200) || null,
+    phone: clean(f.phone, 40) || null,
+    entity_type: clean(f.etype, 60) || null,
+    state_of_formation: clean(f.stateform, 100) || null,
+    cert_status: clean(f.certStatus, 60) || null,
+    referred_by: clean(f.referral, 300) || null,
+    rush_requested: f.rush5 === 'Yes' || f.rush0 === 'Yes',
+    last_intake_at: now,
+    updated_at: now
+  };
+  if (deadline) shared.deadline = deadline;
+
   try {
-    const res = await fetch(env.PORTAL_INTAKE_URL || PORTAL_INTAKE_URL, {
+    const found = await db(env, 'nsc_clients?select=id,business,services,cert_targets,intake_count&email=eq.' + encodeURIComponent(email) + '&limit=50');
+    const match = (found || []).find((c) => c.business.trim().toLowerCase() === business.toLowerCase());
+
+    let clientId;
+    let created = false;
+    if (match) {
+      await db(env, 'nsc_clients?id=eq.' + match.id, {
+        method: 'PATCH',
+        prefer: 'return=minimal',
+        body: {
+          ...shared,
+          services: [...new Set([...(match.services || []), ...services])],
+          cert_targets: [...new Set([...(match.cert_targets || []), ...targets])],
+          intake_count: (match.intake_count || 1) + 1
+        }
+      });
+      clientId = match.id;
+    } else {
+      const rows = await db(env, 'nsc_clients', {
+        method: 'POST',
+        prefer: 'return=representation',
+        body: {
+          ...shared,
+          business,
+          email,
+          services,
+          cert_targets: targets,
+          source: src,
+          status: 'new_intake',
+          intake_count: 1,
+          first_intake_at: now
+        }
+      });
+      clientId = rows[0].id;
+      created = true;
+    }
+
+    await db(env, 'nsc_intakes', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-nsc-intake-secret': env.NSC_INTAKE_SECRET },
-      body
+      prefer: 'return=minimal',
+      body: {
+        client_id: clientId,
+        source: src,
+        summary: redact(clean(p.summary, 150000)) || '(No answers were included.)',
+        payload: { src, fields: f }
+      }
     });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.ok) return json(200, { ok: true });
-    if (res.status === 400) return json(400, { ok: false, error: data.error || 'missing_required' });
-    console.log('portal intake failed', res.status, data.error || '');
-    return json(502, { ok: false, error: 'save_failed' });
+    return json(200, { ok: true, created });
   } catch (err) {
-    console.log('portal intake unreachable', err.message);
+    console.log('intake save failed', err.message);
     return json(502, { ok: false, error: 'save_failed' });
   }
 }

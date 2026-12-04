@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Client Record | NSC Clients</title>
+<meta name="theme-color" content="#123722">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=20261115c">
+<link rel="stylesheet" href="/assets/admin.css?v=20261204">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/admin/" aria-label="NSC Clients">
+      <img src="/assets/nsc-phoenix-mark.webp" alt="" width="152" height="168"><span class="brand-text"><span class="brand-name">Norrils Signature</span><span class="brand-sub">Consulting Inc.</span></span>
+    </a>
+  </div>
+</header>
+<main id="main" class="admin-main">
+  <div class="wrap">
+    <p class="admin-crumb"><a href="/admin/">NSC Clients</a></p>
+    <p class="admin-sub" id="ref"></p>
+    <h1 id="business">Loading</h1>
+    <p class="status-msg" id="msg" role="status" aria-live="polite"></p>
+    <dl class="facts" id="facts" hidden></dl>
+    <form class="panel" id="work" hidden>
+      <h2>Working fields</h2>
+      <p class="admin-note">Status</p>
+      <div class="chips" id="status-chips" role="group" aria-label="Status"></div>
+      <label class="check"><input type="checkbox" id="retainer"> Retainer paid</label>
+      <label for="next">Next step</label>
+      <input type="text" id="next" maxlength="1000" placeholder="For example: send the Discovery invoice">
+      <label for="notes">Notes</label>
+      <textarea id="notes" rows="6" maxlength="10000" placeholder="Internal notes, seen only by NSC"></textarea>
+      <div class="actions"><button class="btn" type="submit" id="save">Save changes</button><p class="status-msg" id="saved" role="status" aria-live="polite"></p></div>
+    </form>
+    <section id="intakes-wrap" hidden>
+      <h2>Intakes</h2>
+      <div id="intakes"></div>
+    </section>
+  </div>
+</main>
+<script src="/assets/admin.js?v=20261204" defer></script>
+<script>document.addEventListener('DOMContentLoaded', function () { window.NSCAdmin.record(); });</script>
+</body>
+</html>
