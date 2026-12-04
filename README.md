@@ -8,13 +8,12 @@ Static website for Norrils Signature Consulting Inc., deployed on Cloudflare Pag
 
 ## Intake records (Cloudflare Pages Function)
 
-`functions/api/intake.js` receives the intake when a client selects "Send my intake to NSC" and saves it to the NSC Clients database in Notion. Each business has one record, matched by email and business name. A repeat intake updates that record and adds the new answers to its page with the date.
+`functions/api/intake.js` receives the intake when a client selects "Send my intake to NSC" and sends it to the NSC Clients records in the admin portal (getzytrion.com/admin/nsc-clients). The portal keeps one record per business, matched by email and business name. A repeat intake updates that record and keeps the new answers with the date. Each new intake also sends a notice to lavonne@norrilssignature.com.
 
-Settings in Cloudflare Pages, under Settings > Variables and Secrets, for Production:
+Setting in Cloudflare Pages, under Settings > Variables and Secrets, for Production:
 
-- `NOTION_TOKEN` (Secret): the token of the Notion internal integration named "NSC Website Intake".
-- `NOTION_DATABASE_ID`: `42c663388a4481939d47cb3297f2253e` (the NSC Clients database).
+- `NSC_INTAKE_SECRET` (Secret): the same value as `NSC_INTAKE_SECRET` in the Zytrion project in Vercel.
 
-The NSC Clients database must be shared with the integration in Notion (database menu > Connections > add "NSC Website Intake"). Until both settings exist, the send button shows an error and clients can still email their intake.
+Until the setting exists in both places, the send button shows an error and clients can still email their intake.
 
 Partner links add a source to the record: `/intake/?src=sbdc`, `gwbc`, `urbanleague`, `malcolm`, `apex`, or `certflyer`. Any other link is recorded as `website`.
