@@ -3,6 +3,11 @@
   var form = document.getElementById('intake-form');
   if (!form) return;
   var KEY = 'nsc-intake-v2';
+  var SRC_KEY = 'nsc-intake-src';
+  try {
+    var srcParam = new URLSearchParams(window.location.search).get('src');
+    if (srcParam) window.localStorage.setItem(SRC_KEY, srcParam.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40));
+  } catch (err) {}
   var YN = ['Yes', 'No'];
   var YNU = ['Yes', 'No', 'Unsure'];
 
@@ -11,7 +16,7 @@
     { key: 's2', title: 'Corporate Record Repair', items: [['svc-rebuild', 'Corporate Record Rebuild'], ['svc-bylaws', 'Custom Bylaws'], ['svc-orgconsent', 'Organizational Unanimous Written Consent'], ['svc-issuance', 'Share Issuance'], ['svc-transfer', 'Share Transfer'], ['svc-resolution', 'Board or Shareholder Resolution'], ['svc-bylawamend', 'Bylaws Amendment'], ['svc-intercompany', 'Intercompany Agreement'], ['svc-ein', 'EIN Application'], ['svc-copyright', 'Copyright Registration'], ['svc-cfp', 'New Entity Formation (on request)']] },
     { key: 's3', title: 'Supporting Filings: State Compliance', items: [['svc-annual', 'Annual Report or Annual Registration'], ['svc-acp', 'Annual Compliance Plan'], ['svc-reinstate', 'Reinstatement'], ['svc-foreign', 'Foreign Qualification'], ['svc-amend', 'Certificate of Amendment'], ['svc-securities', 'Securities Exemption Notice'], ['svc-license', 'Business License Filing'], ['svc-agent', 'Registered Agent and Business Address Setup'], ['svc-dba', 'DBA Filing'], ['svc-duns', 'D-U-N-S Number Setup'], ['svc-goodstanding', 'Certificate of Good Standing']] },
     { key: 's4', title: 'Supporting Filings: Tax', items: [['svc-1120none', 'Form 1120, No Activity'], ['svc-1120act', 'Form 1120 or 1120-S, With Activity'], ['svc-2553', 'Form 2553 (S corporation election)'], ['svc-1023', 'Form 1023-EZ (501(c)(3) tax-exempt status)'], ['svc-8822', 'Form 8822-B (change of address or responsible party)']] },
-    { key: 's5', title: 'Certifications', items: [['svc-sba', 'SBA Certification (WOSB or EDWOSB)'], ['svc-wbencapp', 'WBENC Application Management'], ['svc-wbencfull', 'WBENC Full-Service Certification'], ['svc-wbencrecert', 'WBENC Annual Recertification']] },
+    { key: 's5', title: 'Certifications', items: [['svc-certdisc', 'Certification Discovery'], ['svc-audit', 'Package Audit: HUBZone, VetCert, or WBENC'], ['svc-audit8a', 'Package Audit: SBA 8(a)'], ['svc-sba', 'SBA Certification (WOSB or EDWOSB)'], ['svc-wbencapp', 'WBENC Application Management'], ['svc-wbencfull', 'WBENC Full-Service Certification'], ['svc-wbencrecert', 'WBENC Annual Recertification']] },
     { key: 's6', title: 'Real Estate and Funding Readiness', items: [['svc-property', 'Property Transfer Coordination'], ['svc-funding', 'Funding Readiness Package']] },
     { key: 's7', title: 'Systems Architecture and Other Services', items: [['svc-platform', 'Platform Build'], ['svc-platformsupport', 'Platform Support Plan'], ['svc-mgmt', 'Monthly Management Services'], ['svc-notary', 'Mobile Notary']] }
   ];
@@ -145,10 +150,12 @@
         { id: 'm4npstate', label: 'Nonprofit: is the organization incorporated in a state? Which one?' },
         { id: 'm4change', label: 'Change of business address or responsible party: what changed and when', type: 'textarea', full: true }
       ] },
-      { key: 's5', heading: 'Module 5: Certifications', note: 'Your answers tell NSC whether your records are ready for Application Management or need the Full-Service record rebuild.', fields: [
-        { id: 'm5cert', label: 'Certification sought', type: 'checks', options: ['SBA WOSB', 'SBA EDWOSB', 'WBENC', 'Recertification'], full: true },
-        { id: 'm5pct', label: 'Percentage of the business owned by women' },
-        { id: 'm5citizen', label: 'Are the qualifying women owners U.S. citizens or lawful permanent residents?', type: 'radio', options: YNU },
+      { key: 's5', heading: 'Module 5: Certifications', note: 'Your answers tell NSC which certification fits, how ready your records are, and how much time you have.', fields: [
+        { id: 'm5cert', label: 'Certification sought', type: 'checks', options: ['SBA 8(a)', 'SBA WOSB', 'SBA EDWOSB', 'HUBZone', 'VetCert (VOSB or SDVOSB)', 'WBENC', 'Recertification', 'Not sure'], full: true },
+        { id: 'm5status', label: 'Where does your application stand?', type: 'select', options: ['Not started', 'In progress', 'Returned by SBA', 'Declined before', 'Certified and renewing'] },
+        { id: 'm5deadline', label: 'Submission or resubmission deadline, if any', type: 'date' },
+        { id: 'm5pct', label: 'Percentage of the business owned by women', help: 'For WOSB, EDWOSB, and WBENC.' },
+        { id: 'm5citizen', label: 'Are the qualifying owners U.S. citizens or lawful permanent residents?', type: 'radio', options: YNU },
         { id: 'm5decisions', label: 'Who makes day-to-day and long-term decisions?', type: 'textarea', full: true },
         { id: 'm5signs', label: 'Who signs contracts, loans, and bank documents?', type: 'textarea', full: true },
         { id: 'm5revenue', label: 'Years in business and most recent annual revenue' },
@@ -204,7 +211,7 @@
     'Incomplete intake that requires follow-up close to a deadline may carry the Expedite Fee.',
     'Fees for delivered work are non-refundable, fees for work not yet started are credited toward future NSC services for 12 months, and a chargeback made in error or in bad faith after delivery or approval is a material breach.',
     'My information is used only to deliver NSC services and is kept confidential.',
-    'I have read and agree to the NSC Terms of Use (norrilssignature.com/terms) and Privacy Policy (norrilssignature.com/privacy), version effective November 12, 2026.'
+    'I have read and agree to the NSC Terms of Use (norrilssignature.com/terms), effective November 12, 2026, and Privacy Policy (norrilssignature.com/privacy), effective December 4, 2026.'
   ];
 
   var nav = document.getElementById('steps-nav');
@@ -305,7 +312,7 @@
         a.appendChild(ol);
         a.appendChild(el('p', 'ack-notice', 'Norrils Signature Consulting Inc. is not a law firm, a CPA firm, or a lender. NSC provides administrative document preparation, filing support, and business support only, and does not give legal advice. Legal services are provided only by a licensed attorney under a separate engagement.'));
         var ch = el('div', 'choices'); ch.setAttribute('data-required', '1');
-        var l = el('label'); var inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'in-ack'; inp.name = 'Acknowledgment'; inp.value = 'Agreed to all eight statements, including the Terms of Use and Privacy Policy effective November 12, 2026';
+        var l = el('label'); var inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'in-ack'; inp.name = 'Acknowledgment'; inp.value = 'Agreed to all eight statements, including the Terms of Use effective November 12, 2026 and the Privacy Policy effective December 4, 2026';
         l.appendChild(inp); l.appendChild(document.createTextNode(' I agree to the statements above.'));
         ch.appendChild(l); a.appendChild(ch);
         grid.appendChild(a); return;
@@ -361,10 +368,12 @@
       var rv = el('div', 'review');
       var pre = el('pre'); pre.id = 'intake-summary'; pre.tabIndex = 0; rv.appendChild(pre);
       var send = el('div', 'send');
-      var a = el('a', 'btn', 'Email my intake to NSC'); a.id = 'intake-email'; a.href = 'mailto:services@norrilssignature.com';
+      var sb = el('button', 'btn', 'Send my intake to NSC'); sb.type = 'button'; sb.id = 'intake-send';
+      var a = el('a', 'btn btn-ghost', 'Email my intake instead'); a.id = 'intake-email'; a.href = 'mailto:services@norrilssignature.com';
       var c = el('button', 'btn btn-ghost', 'Copy my answers'); c.type = 'button'; c.id = 'intake-copy';
-      send.appendChild(a); send.appendChild(c); rv.appendChild(send);
-      rv.appendChild(el('p', 'send-note', 'Your email app opens with your answers filled in. If it does not open, copy your answers and email them to services@norrilssignature.com with the subject "Client Intake."'));
+      send.appendChild(sb); send.appendChild(a); send.appendChild(c); rv.appendChild(send);
+      var sr = el('p', 'send-note', ''); sr.id = 'intake-result'; sr.setAttribute('role', 'status'); sr.setAttribute('aria-live', 'polite'); rv.appendChild(sr);
+      rv.appendChild(el('p', 'send-note', 'Send my intake saves your answers to your NSC client record. If sending does not work, email your answers instead, or copy them and send them to services@norrilssignature.com with the subject "Client Intake."'));
       step.appendChild(rv);
     }
     body.appendChild(step); stepEls.push(step);
@@ -529,6 +538,52 @@
   copyBtn.addEventListener('click', copyText);
   document.getElementById('intake-email').addEventListener('click', function () {
     if (document.getElementById('intake-summary').textContent.length > 1700) copyText();
+  });
+
+  var trap = document.createElement('input');
+  trap.type = 'text'; trap.name = 'website_confirm'; trap.tabIndex = -1; trap.autocomplete = 'off';
+  trap.setAttribute('aria-hidden', 'true');
+  trap.style.position = 'absolute'; trap.style.left = '-10000px'; trap.style.width = '1px'; trap.style.height = '1px';
+  form.appendChild(trap);
+
+  function val(id) { var e = document.getElementById('in-' + id); return e ? e.value.trim() : ''; }
+  function radio(name) { var e = form.querySelector('input[name="' + name.replace(/"/g, '\\"') + '"]:checked'); return e ? e.value : ''; }
+  function checkedValues(selector) { return Array.prototype.slice.call(form.querySelectorAll(selector)).map(function (x) { return x.value; }); }
+  function fieldLabel(id) { for (var i = 0; i < STEPS.length; i++) { var fs = STEPS[i].fields || []; for (var j = 0; j < fs.length; j++) if (fs[j].id === id) return fs[j].label; } return ''; }
+
+  var sendBtn = document.getElementById('intake-send');
+  var result = document.getElementById('intake-result');
+  sendBtn.addEventListener('click', function () {
+    var src = '';
+    try { src = window.localStorage.getItem(SRC_KEY) || ''; } catch (err) {}
+    var payload = {
+      src: src,
+      website_confirm: trap.value,
+      summary: document.getElementById('intake-summary').textContent,
+      fields: {
+        name: val('name'), email: val('email'), phone: val('phone'), referral: val('referral'),
+        bizname: val('bizname'), etype: val('etype'), stateform: val('stateform'),
+        services: checkedValues('.svc-groups input:checked'),
+        certTargets: checkedValues('input[name="Certification sought"]:checked'),
+        certStatus: val('m5status'), certDeadline: val('m5deadline'),
+        rush5: radio(fieldLabel('rush5')), rush0: radio(fieldLabel('rush0'))
+      }
+    };
+    sendBtn.disabled = true; sendBtn.textContent = 'Sending...';
+    result.textContent = '';
+    fetch('/api/intake', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (d) { return r.ok && d.ok; }); })
+      .then(function (ok) {
+        if (ok) {
+          sendBtn.textContent = 'Sent';
+          result.textContent = 'Thank you. NSC received your intake and will follow up with your next step.';
+          try { window.localStorage.removeItem(KEY); } catch (err) {}
+        } else { throw new Error('not saved'); }
+      })
+      .catch(function () {
+        sendBtn.disabled = false; sendBtn.textContent = 'Send my intake to NSC';
+        result.textContent = 'Your intake did not send. Your answers are still saved on this device. Please use Email my intake instead.';
+      });
   });
 
   load();

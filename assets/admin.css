@@ -1,0 +1,37 @@
+/* NSC Clients admin pages. Builds on style.css and its color variables. */
+.admin-main { padding-block: 40px 72px; }
+.admin-main h1 { font-family: var(--display); font-size: 2.1rem; font-weight: 600; margin: 4px 0 6px; }
+.admin-sub { color: var(--ink-soft); margin: 0 0 24px; }
+.admin-crumb { font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.admin-crumb a { color: var(--ink-soft); text-decoration: none; }
+.admin-crumb a:hover { color: var(--green-ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+.chip { border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); border-radius: 999px; padding: 4px 14px; font: inherit; font-size: 0.95rem; cursor: pointer; }
+.chip:hover { color: var(--ink); border-color: var(--green); }
+.chip[aria-pressed="true"] { background: var(--mist); color: var(--ink); border-color: var(--green); }
+.client-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.client-card { display: block; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px; }
+.client-card:hover { border-color: var(--green); }
+.client-card .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.client-card .ref { font-size: 0.9rem; color: var(--ink-soft); }
+.client-card .name { font-size: 1.2rem; font-weight: 600; margin: 6px 0 2px; }
+.client-card .meta, .client-card .svc { color: var(--ink-soft); font-size: 0.98rem; margin: 0; }
+.client-card .svc { font-size: 0.9rem; margin-top: 4px; }
+.badge { border-radius: 999px; padding: 2px 12px; font-size: 0.85rem; border: 1px solid var(--rule); background: var(--mist); color: var(--ink); white-space: nowrap; }
+.badge.new { background: var(--green); border-color: var(--green); color: #fff; }
+.badge.closed { background: transparent; color: var(--ink-soft); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 20px 24px; margin: 20px 0 28px; }
+.facts dt { color: var(--ink-soft); font-size: 0.9rem; }
+.facts dd { margin: 2px 0 0; }
+.panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 20px 24px; margin-bottom: 28px; }
+.panel h2, .admin-main h2 { font-family: var(--display); font-size: 1.4rem; font-weight: 600; margin: 0 0 12px; }
+.panel label { display: block; color: var(--ink-soft); margin: 16px 0 6px; }
+.panel input[type="text"], .panel textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; }
+.panel input[type="text"]:focus, .panel textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.panel .check { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.panel .actions { margin-top: 18px; display: flex; align-items: center; gap: 14px; }
+.status-msg { color: var(--ink-soft); margin: 0; }
+.intake { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px; margin-bottom: 12px; }
+.intake summary { cursor: pointer; font-weight: 600; }
+.intake pre { white-space: pre-wrap; word-break: break-word; font-family: var(--body); font-size: 0.98rem; line-height: 1.5; color: var(--ink); margin: 14px 0 0; }
+.admin-note { color: var(--ink-soft); font-size: 0.95rem; }
