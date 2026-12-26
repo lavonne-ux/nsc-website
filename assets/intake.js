@@ -216,7 +216,7 @@
   ];
 
   // Optional text message consent. Never required and never checked by default.
-  var SMS_CONSENT = 'I agree to receive billing and account text messages, such as payment reminders and statement balances, from Norrils Signature Consulting Inc. at the phone number provided. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.';
+  var SMS_CONSENT = 'I agree to receive account and billing text messages from Norrils Signature Consulting Inc. at the mobile number provided, including payment reminders, statement balances and payment confirmations. Message frequency varies, about 1 to 4 messages per month. Message and data rates may apply. Reply HELP for help or STOP to opt out at any time. Consent is not a condition of service.';
 
   var nav = document.getElementById('steps-nav');
   var body = document.getElementById('intake-body');
