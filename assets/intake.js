@@ -212,7 +212,7 @@
     'Incomplete intake that requires follow-up close to a deadline may carry the Expedite Fee.',
     'Fees for delivered work are non-refundable, fees for work not yet started are credited toward future NSC services for 12 months, and a chargeback made in error or in bad faith after delivery or approval is a material breach.',
     'My information is used only to deliver NSC services and is kept confidential.',
-    'I have read and agree to the NSC Terms of Use (norrilssignature.com/terms), effective December 26, 2026, and Privacy Policy (norrilssignature.com/privacy), effective December 26, 2026.'
+    'I have read and agree to the NSC Terms of Use (norrilssignature.com/terms), effective December 27, 2026, and Privacy Policy (norrilssignature.com/privacy), effective December 26, 2026.'
   ];
 
   // Optional text message consent. Never required and never checked by default.
@@ -328,7 +328,7 @@
         a.appendChild(ol);
         a.appendChild(el('p', 'ack-notice', 'Norrils Signature Consulting Inc. is not a law firm, a CPA firm, or a lender. NSC provides administrative document preparation, filing support, and business support only, and does not give legal advice. Legal services are provided only by a licensed attorney under a separate engagement.'));
         var ch = el('div', 'choices'); ch.setAttribute('data-required', '1');
-        var l = el('label'); var inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'in-ack'; inp.name = 'Acknowledgment'; inp.value = 'Agreed to all eight statements, including the Terms of Use and Privacy Policy effective December 26, 2026';
+        var l = el('label'); var inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'in-ack'; inp.name = 'Acknowledgment'; inp.value = 'Agreed to all eight statements, including the Terms of Use effective December 27, 2026 and the Privacy Policy effective December 26, 2026';
         l.appendChild(inp); l.appendChild(document.createTextNode(' I agree to the statements above.'));
         ch.appendChild(l); a.appendChild(ch);
         grid.appendChild(a); return;
