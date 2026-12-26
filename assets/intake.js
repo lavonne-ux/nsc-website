@@ -28,6 +28,7 @@
       { id: 'email', label: 'Email address', type: 'email', req: true },
       { id: 'phone', label: 'Phone number', type: 'tel', req: true },
       { id: 'pref', label: 'Preferred contact method', type: 'radio', options: ['Call', 'Text', 'Email'] },
+      { sms: true },
       { id: 'times', label: 'Best days and times to reach you' },
       { id: 'mail', label: 'Mailing address', type: 'textarea', req: true, full: true, help: 'Street, city, state, and ZIP.' },
       { id: 'referral', label: 'How did you hear about NSC?', full: true, help: 'Name the referral, if any.' }
@@ -211,8 +212,11 @@
     'Incomplete intake that requires follow-up close to a deadline may carry the Expedite Fee.',
     'Fees for delivered work are non-refundable, fees for work not yet started are credited toward future NSC services for 12 months, and a chargeback made in error or in bad faith after delivery or approval is a material breach.',
     'My information is used only to deliver NSC services and is kept confidential.',
-    'I have read and agree to the NSC Terms of Use (norrilssignature.com/terms), effective November 12, 2026, and Privacy Policy (norrilssignature.com/privacy), effective December 4, 2026.'
+    'I have read and agree to the NSC Terms of Use (norrilssignature.com/terms), effective December 26, 2026, and Privacy Policy (norrilssignature.com/privacy), effective December 26, 2026.'
   ];
+
+  // Optional text message consent. Never required and never checked by default.
+  var SMS_CONSENT = 'I agree to receive billing and account text messages, such as payment reminders and statement balances, from Norrils Signature Consulting Inc. at the phone number provided. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.';
 
   var nav = document.getElementById('steps-nav');
   var body = document.getElementById('intake-body');
@@ -304,6 +308,18 @@
     fields.forEach(function (f) {
       if (f.sub) { var h = el('h4', 'sub-head', f.sub); if (f.showIf) h.setAttribute('data-show-if', f.showIf); grid.appendChild(h); return; }
       if (f.note) { grid.appendChild(el('p', 'field full form-note', f.note)); return; }
+      if (f.sms) {
+        var sw = el('fieldset', 'field full');
+        sw.appendChild(el('legend', null, 'Text messages (optional)'));
+        var sc = el('div', 'choices'); var sl = el('label'); var si = document.createElement('input');
+        si.type = 'checkbox'; si.id = 'in-smsconsent'; si.name = 'Text message consent'; si.value = SMS_CONSENT;
+        sl.appendChild(si); sl.appendChild(document.createTextNode(' ' + SMS_CONSENT));
+        sc.appendChild(sl); sw.appendChild(sc);
+        var sh = el('span', 'help', 'Read the '); var st = el('a', null, 'text message terms'); st.href = '/terms/#texts'; st.target = '_blank'; st.rel = 'noopener';
+        var sp = el('a', null, 'Privacy Policy'); sp.href = '/privacy/#texts'; sp.target = '_blank'; sp.rel = 'noopener';
+        sh.appendChild(st); sh.appendChild(document.createTextNode(' and ')); sh.appendChild(sp); sh.appendChild(document.createTextNode('.'));
+        sw.appendChild(sh); grid.appendChild(sw); return;
+      }
       if (f.ack) {
         var a = el('div', 'field full ack');
         a.appendChild(el('p', 'ack-lead', 'By signing below, I confirm that:'));
@@ -312,7 +328,7 @@
         a.appendChild(ol);
         a.appendChild(el('p', 'ack-notice', 'Norrils Signature Consulting Inc. is not a law firm, a CPA firm, or a lender. NSC provides administrative document preparation, filing support, and business support only, and does not give legal advice. Legal services are provided only by a licensed attorney under a separate engagement.'));
         var ch = el('div', 'choices'); ch.setAttribute('data-required', '1');
-        var l = el('label'); var inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'in-ack'; inp.name = 'Acknowledgment'; inp.value = 'Agreed to all eight statements, including the Terms of Use effective November 12, 2026 and the Privacy Policy effective December 4, 2026';
+        var l = el('label'); var inp = document.createElement('input'); inp.type = 'checkbox'; inp.id = 'in-ack'; inp.name = 'Acknowledgment'; inp.value = 'Agreed to all eight statements, including the Terms of Use and Privacy Policy effective December 26, 2026';
         l.appendChild(inp); l.appendChild(document.createTextNode(' I agree to the statements above.'));
         ch.appendChild(l); a.appendChild(ch);
         grid.appendChild(a); return;
@@ -566,7 +582,8 @@
         services: checkedValues('.svc-groups input:checked'),
         certTargets: checkedValues('input[name="Certification sought"]:checked'),
         certStatus: val('m5status'), certDeadline: val('m5deadline'),
-        rush5: radio(fieldLabel('rush5')), rush0: radio(fieldLabel('rush0'))
+        rush5: radio(fieldLabel('rush5')), rush0: radio(fieldLabel('rush0')),
+        smsConsent: document.getElementById('in-smsconsent').checked, smsConsentText: document.getElementById('in-smsconsent').checked ? SMS_CONSENT : ''
       }
     };
     sendBtn.disabled = true; sendBtn.textContent = 'Sending...';
